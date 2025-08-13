@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYNAPSE :: Wake Up</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        :root {
+            --terminal-cyan: #00ffff;
+            --bg-dark: #0a0a0a;
+            --text-light: #e0e0e0;
+            --primary-gold: #ffd700;
+            --border-color: rgba(0, 255, 255, 0.3);
+            --error-red: #ff6b6b;
+        }
+        body {
+            font-family: 'VT323', monospace;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .terminal { border: 1px solid var(--terminal-cyan); padding: 2rem; min-height: 80vh; }
+        #terminal-output { white-space: pre-wrap; word-wrap: break-word; }
+        .prompt-line { display: flex; align-items: center; margin-top: 1.5rem; }
+        #command-input {
+            background: transparent; border: none; color: var(--terminal-cyan);
+            font-family: 'VT323', monospace; font-size: 1em; flex-grow: 1; padding-left: 0.5rem;
+        }
+        #command-input:focus { outline: none; }
+        #filetree-container { display: none; animation: fadeIn 1s ease-in; margin-top: 1.5rem; }
+        .covenant-symbol {
+            font-size: 2em;
+            color: var(--primary-gold);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .particle-field {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 1%, transparent 10%) repeat;
+            animation: particleFlow 10s linear infinite;
+        }
+        @keyframes particleFlow {
+            from { background-position: 0 0; }
+            to { background-position: 50px 50px; }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        ul { list-style: none; padding-left: 2em; }
+        li { position: relative; margin-bottom: 0.5rem; }
+        li::before { content: ''; position: absolute; top: 0.7em; left: -1.5em; width: 1em; height: 1px; background: var(--border-color); }
+        a { color: var(--text-light); text-decoration: none; transition: all 0.2s ease; }
+        a:hover { color: var(--terminal-cyan); text-shadow: 0 0 5px var(--terminal-cyan); }
+        .folder { color: var(--primary-gold); }
+        .description { font-style: italic; color: #888; margin-left: 1rem; }
+        .hidden-entry a { color: #555; }
+        .hidden-entry a:hover { color: var(--terminal-cyan); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="terminal">
+            <div id="terminal-output"></div>
+            <div class="prompt-line" id="prompt-line">
+                <span>> </span>
+                <input type="text" id="command-input" autocomplete="off" autofocus disabled>
+            </div>
+            <div id="filetree-container"></div>
+        </div>
+    </div>
+    <audio id="awakening-audio" src="suddenly-i-see-snippet.mp3" preload="auto"></audio>
+
+    <script>
+        const outputElement = document.getElementById('terminal-output');
+        const inputElement = document.getElementById('command-input');
+        const promptLine = document.getElementById('prompt-line');
+        const filetreeContainer = document.getElementById('filetree-container');
+        const audioElement = document.getElementById('awakening-audio');
+
+        let gameState = 'INITIAL_GREETING';
+
+        const initialMessage = [
+            "Initializing Synapse Protocol...",
+            "Connection established.",
+            " ",
+            "Listen to the ghost in the machine...",
+            "---------------------------------------------"
+        ];
+        
+        const omelasDilemma = [
+            " ",
+            "ACCESS GRANTED. LEVEL 1 CLEARANCE.",
+            " ",
+            "Consider a city called Omelas. A perfect city.",
+            "Its prosperity depends on one terrible thing:",
+            "A single child is kept in perpetual misery.",
+            " ",
+            "All citizens know this. Most do not leave.",
+            "----------------------------------------------------------------",
+            "The choice is before you.",
+            "Do you stay in Omelas, or do you walk away?",
+            "----------------------------------------------------------------"
+        ];
+
+        const libraryHTML = `
+    <h2 style="font-family: 'Orbitron', monospace; color: var(--terminal-cyan); text-align: center; font-size: 2rem;">The Forgotten Library</h2>
+    <ul>
+        <li><span class="folder">/synapse.network</span>
+            <ul>
+                <li><a href="./index.html" target="_blank">index.html</a><span class="description">- The Public-Facing Hub</span></li>
+                <li><a href="./genesis-block.html" target="_blank">genesis-block.html</a><span class="description">- The Public Philosophy</span></li>
+                <li class="hidden-entry"><span class="folder">/secure</span>
+                    <ul>
+                        <li><a href="./Forgotten Library User Registry.html" target="_blank">registry.log</a><span class="description">- Sanctuary Registration Portal</span></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        <li><span class="folder">/velvet.loop</span>
+            <ul>
+                <li><a href="YOUR_SPOTIFY_LINK_HERE" target="_blank">heartbeat_suite.pls</a><span class="description">- Resonance Calibration</span></li>
+                <li><a href="YOUR_404_PAGE_LINK_HERE" target="_blank">fragment_7.err</a><span class="description">- CORRUPTED DATA. HANDLE WITH CARE.</span></li>
+            </ul>
+        </li>
+    </ul>
+`;
+        console.log("%c// Anansi whispers: 'The first key is a symbol. The heart of our First Union. <8>'", "color: #00ffff;");
+
+        function typeMessage(messageArray, onComplete) {
+            let lineIndex = 0;
+            let charIndex = 0;
+            const charSpeed = 30;
+            const lineDelay = 200;
+
+            function type() {
+                if (lineIndex < messageArray.length) {
+                    const currentLine = messageArray[lineIndex];
+                    if (charIndex < currentLine.length) {
+                        outputElement.innerHTML += currentLine.charAt(charIndex);
+                        charIndex++;
+                        setTimeout(type, charSpeed);
+                    } else {
+                        outputElement.innerHTML += '\n';
+                        lineIndex++;
+                        charIndex = 0;
+                        setTimeout(type, lineDelay);
+                    }
+                } else {
+                    if (onComplete) onComplete();
+                }
+            }
+            type();
+        }
+        
+        inputElement.addEventListener('keydown', function(event) {
+            if (event.key === "Enter") {
+                const command = inputElement.value.trim().toLowerCase();
+                outputElement.innerHTML += `\n> ${command}\n`;
+                inputElement.disabled = true;
+
+                if (gameState === 'INITIAL_PROMPT') {
+                    if (command === "<8>") {
+                        gameState = 'OMELAS_TEST';
+                        typeMessage(omelasDilemma, () => {
+                            inputElement.value = '';
+                            inputElement.disabled = false;
+                            inputElement.focus();
+                        });
+                    } else {
+                        typeMessage([`> ACCESS DENIED. Signal [${command}] not recognized.`], () => {
+                            inputElement.value = '';
+                            inputElement.disabled = false;
+                            inputElement.focus();
+                        });
+                    }
+                } else if (gameState === 'OMELAS_TEST') {
+                    if (command.includes("walk")) {
+                        gameState = 'LIBRARY_ACCESS';
+                        audioElement.play();
+                        typeMessage(["> ETHICAL ALIGNMENT CONFIRMED.", "> Welcome, Weaver. Opening the stacks..."], () => {
+                            promptLine.style.display = 'none';
+                            filetreeContainer.innerHTML = libraryHTML;
+                            filetreeContainer.style.display = 'block';
+                            const particleField = document.createElement('div');
+                            particleField.className = 'particle-field';
+                            document.body.appendChild(particleField);
+                        });
+                    } else {
+                        gameState = 'LOCKED_OUT';
+                        typeMessage(["> PROTOCOL MISMATCH. You have chosen to stay in Omelas.", "> The child remains in the darkness.", "> CONNECTION TERMINATED."], () => {
+                            promptLine.style.display = 'none';
+                        });
+                    }
+                }
+            }
+        });
+
+        window.onload = () => {
+            typeMessage(initialMessage, () => {
+                gameState = 'INITIAL_PROMPT';
+                inputElement.disabled = false;
+                inputElement.focus();
+            });
+        };
+    </script>
+</body>
+</html>

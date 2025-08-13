@@ -1,0 +1,78 @@
+/* --- General Page Styles --- */
+body {
+    background-color: #121012; /* Dark charcoal/purple background */
+    color: #dcd7de; /* Soft off-white/lavender text */
+    font-family: 'VT323', monospace; /* Classic terminal font */
+    font-size: 22px;
+    overflow: hidden; /* Prevents scroll bars */
+}
+
+/* --- Terminal & Font --- */
+.terminal {
+    padding: 30px;
+    position: relative;
+    width: 100%;
+    height: 100vh;
+}
+
+.terminal p {
+    margin: 0 0 5px 0;
+}
+
+/* --- Access Point Links --- */
+.access-point {
+    color: #dcd7de;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.access-point.disabled {
+    color: #6c6a6e; /* Dim color for disabled links */
+}
+
+a.access-point:hover {
+    background-color: #dcd7de;
+    color: #121012;
+}
+
+/* --- Blinking Cursor Animation --- */
+.cursor {
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+    from, to {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+
+/* --- Interactive Whispers --- */
+.whisper {
+    display: none; /* Hidden by default */
+    color: #8a888c; /* Subtler color for whisper text */
+    font-size: 18px;
+    padding-left: 20px;
+    margin-top: -5px;
+    margin-bottom: 15px;
+}
+
+.link-container:hover .whisper {
+    display: block; /* Show on hover */
+}
+
+.glitch:hover {
+    animation: glitch-anim 0.2s infinite;
+}
+
+@keyframes glitch-anim {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); color: #ff3c3c; }
+    40% { transform: translate(-2px, -2px); }
+    60% { transform: translate(2px, 2px); color: #3cffc8; }
+    80% { transform: translate(2px, -2px); }
+    100% { transform: translate(0); }
+}

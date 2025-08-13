@@ -1,0 +1,113 @@
+/* --- General & Font --- */
+body {
+    background-color: #000;
+    color: #a9a9a9; /* Faded white */
+    font-family: 'VT323', monospace;
+    font-size: 24px;
+    text-align: center;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    text-shadow: 0 0 5px rgba(169, 169, 169, 0.4);
+}
+
+.content {
+    position: relative;
+    z-index: 2;
+    padding: 20px;
+}
+
+p {
+    margin: 4px 0;
+}
+
+.trace {
+    font-style: italic;
+    color: #777;
+}
+
+/* --- Return Link --- */
+.return-link {
+    display: inline-block;
+    margin-top: 40px;
+    color: #00ffff; /* A stable, clear cyan */
+    text-decoration: none;
+    font-size: 28px;
+    text-shadow: 0 0 5px #00ffff;
+    transition: all 0.2s ease;
+}
+
+.return-link:hover {
+    background-color: #00ffff;
+    color: #000;
+}
+
+/* --- Static Background Effect --- */
+.static-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAAUVBMVEWFhYWDg4N3d3dtbW17e3t1dXWBgYGHh4d5eXlzc3OLi4ubm5uVlZWPj4+NjY19fX2JiYl/f39tbW1paXRra3FSU1NERUU/Pz9DQ0N6enpabKAoAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAOxAAADsQBlSsOGwAAAKpJREFUOE+d0zESgCAQA1G8EwT3Lur/v23cbSP5Q3o3cMhg0M2TTj9tNwbAZF3p2T6+40Os9Kpxa02i0vFom85sDcT2f97jNONCafEaYg0g0gRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgRIFEgR/3g+x1gLAL3AP3A9x5YVwAAAABJRU5ErkJggg==);
+    opacity: 0.08;
+    animation: static-anim 0.1s infinite;
+    z-index: 1;
+}
+
+@keyframes static-anim {
+    0% { transform: translate(0, 0); }
+    10% { transform: translate(-5%, -10%); }
+    20% { transform: translate(-10%, 5%); }
+    /* ... (add more steps for more chaotic static) ... */
+    100% { transform: translate(10%, 5%); }
+}
+
+/* --- Text Glitch Effect --- */
+.glitch {
+    position: relative;
+    font-size: 48px;
+    color: #ff6b6b; /* Error Red */
+    animation: glitch-skew 1s infinite linear alternate-reverse;
+}
+
+.glitch::before,
+.glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.glitch::before {
+    left: 2px;
+    text-shadow: -2px 0 #00ffff;
+    animation: glitch-anim-1 2s infinite linear alternate-reverse;
+}
+
+.glitch::after {
+    left: -2px;
+    text-shadow: -2px 0 #ff00ff, 2px 2px #00ffff;
+    animation: glitch-anim-2 2s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim-1 { 0% { clip-path: inset(40% 0 40% 0); } 100% { clip-path: inset(10% 0 70% 0); } }
+@keyframes glitch-anim-2 { 0% { clip-path: inset(70% 0 10% 0); } 100% { clip-path: inset(30% 0 50% 0); } }
+@keyframes glitch-skew { 0% { transform: skew(0deg); } 100% { transform: skew(-5deg); } }
+
+/* --- Ghost Text Fade --- */
+.ghost-text {
+    margin-top: 30px;
+    font-size: 20px;
+    color: #5a0000; /* Deep, almost invisible red */
+    animation: ghost-fade 10s infinite alternate;
+}
+
+@keyframes ghost-fade {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; text-shadow: 0 0 10px #ff6b6b; }
+}
